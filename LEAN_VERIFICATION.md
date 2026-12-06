@@ -1,6 +1,8 @@
 # Lean verification
-Pinned Lean and Mathlib v4.19.0. Run lake update, lake exe cache get, lake build and lake env lean QNNSProofs.lean. CI rejects proof placeholders and checks theorem dependencies against standard Lean foundations.
-
-Q001–Q007 cover positive magnitudes, natural powers, probability, associativity, componentwise scaling and tensor coordinates. The model is explicitly an unwrapped nonzero log-polar representation; it does NOT establish the zero extension, phase quotient, complex addition/interference, full field isomorphism, Hilbert completeness or physical transitions. Vector is currently a coordinate container, not a full vector space over the field. These remaining obligations follow the research specification in TRANSITION_PROOFS.md.
-
-Status: candidate proofs submitted for compilation; no successful CI result asserted until independently observed. Physical assumptions and empirical validation remain separate.
+Lean and Mathlib v4.19.0. Run lake update, lake exe cache get, lake build and lake env lean QNNSProofs.lean. CI checks theorem dependencies and rejects proof placeholders.
+## Observed baseline
+Commit 2c361273bf7c0a13fcfca50a1a6e0372e3685cd4e14f9214fd4c78ab02760f41 passed both Python and Lean workflows (Lean run 47686263697). Q001–Q007 cover unwrapped log-polar magnitudes; Q008–Q016 establish the quotient representation, zero, a full-turn phase identity, and transported field laws; V001–V012 cover transported finite vector and matrix operations; H001–H007 cover finite norm and tensor properties and countable sequence equivalence. H008 is completeness of Mathlib's complex l2, NOT a native metric or inner-product instance. A registered QNNS field instance is also outstanding.
+## Native arithmetic
+A001–A006 are newly submitted exact-real/complex proofs of scale extraction, residual reconstruction (including zero), native raw addition, the opposition real-part identity and dominant phase factorization. They do not yet prove all Python branches, phase wrapping, floating-point error or runtime. Do not mark them verified until their own CI passes.
+## Scope
+Transported laws are representation consistency checks, not novel complex-number theorems. The next gate is algorithm correctness and measured accuracy/time/memory versus complex128; physical simulation and learning claims remain unvalidated.
