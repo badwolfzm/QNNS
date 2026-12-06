@@ -1,0 +1,44 @@
+name: Lean verification
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lean
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Resolve dependencies
+        run: lake update
+      - name: Fetch Mathlib cache
+        run: lake exe cache get
+      - name: Reject proof placeholders and declared axioms
+        run: |
+          if grep -nE '\b(sorry|admit|axiom|unsafe)\b' QNNSProofs.lean; then
+            echo 'Forbidden source token'
+            exit 1
+          fi
+      - name: Build and audit proofs
+        shell: bash
+        run: |
+          set -o pipefail
+          lake build 2>&1 | tee build.log
+          lake env lean QNNSProofs.lean 2>&1 | tee audit.log
+          python - <<'PY'
+          import re
+          s=open('audit.log').read()
+          allowed={'propext','Classical.choice','Quot.sound'}
+          for i in range(1,8):
+              name=f'QNNS.Q{i:03d}'
+              m=re.search(r"'" + re.escape(name) + r"' depends on axioms: \[([^\]]*)\]",s)
+              if m:
+                  deps={x.strip() for x in m.group(1).split(',') if x.strip()}
+                  assert deps <= allowed, (name,deps-allowed)
+              else:
+                  assert f"'{name}' does not depend on any axioms" in s, name
+          print('All seven theorem dependency audits passed')
+          PY
