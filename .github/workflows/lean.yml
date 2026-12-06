@@ -42,6 +42,7 @@ jobs:
           names = [f'QNNS.Q{i:03d}' if i<=7 else f'QNNS.Exact.Q{i:03d}' for i in range(1,17)]
           names += [f'QNNS.Space.V{i:03d}' for i in range(1,13)]
           names += [f'QNNS.Hilbert.H{i:03d}' for i in range(1,9)]
+          names += [f'QNNS.Native.A{i:03d}' for i in range(1,7)]
           for name in names:
               m=re.search(r"'" + re.escape(name) + r"' depends on axioms: \[([^\]]*)\]",s)
               if m:
@@ -49,5 +50,5 @@ jobs:
                   assert deps <= allowed, (name,deps-allowed)
               else:
                   assert f"'{name}' does not depend on any axioms" in s, name
-          print('All thirty-six theorem dependency audits passed')
+          print('All forty-two theorem dependency audits passed')
           PY
