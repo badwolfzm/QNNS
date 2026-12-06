@@ -50,11 +50,24 @@ class Q:
             return other
         if other.zero:
             return self
-        if self.a == other.a and abs(math.remainder(self.phase-other.phase, math.tau)) == math.pi:
+        # Factor out the dominant amplitude and phase.  Near opposition,
+        # use expm1 and the angular gap to avoid subtracting nearly equal
+        # floats or evaluating sin(pi) as a small nonzero residual.
+        hi, lo = (self, other) if self.a >= other.a else (other, self)
+        d = lo.a - hi.a
+        angle = math.remainder(lo.phase - hi.phase, math.tau)
+        r = math.exp(d)
+        if abs(angle) > math.pi / 2:
+            gap = math.pi - abs(angle)
+            real = -math.expm1(d) + 2 * r * math.sin(gap / 2) ** 2
+            imag = r * math.copysign(math.sin(gap), angle)
+        else:
+            real = 1 + r * math.cos(angle)
+            imag = r * math.sin(angle)
+        if real == 0 and imag == 0:
             return Q()
-        m = max(self.a, other.a)
-        w = cmath.rect(math.exp(self.a-m), self.phase) + cmath.rect(math.exp(other.a-m), other.phase)
-        return Q() if w == 0 else Q(m+math.log(abs(w)), cmath.phase(w))
+        return Q(hi.a + math.log(math.hypot(real, imag)),
+                 hi.phase + math.atan2(imag, real))
 
     def __sub__(self, other):
         return self + (-other)
