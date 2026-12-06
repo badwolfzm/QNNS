@@ -448,7 +448,12 @@ def nativeAdd (x y : Raw) : Raw :=
 
 theorem A004 (x y : Raw) :
     decodeRaw (nativeAdd x y) = decodeRaw x + decodeRaw y := by
-  cases x <;> cases y <;> simp [nativeAdd, decodeRaw, A003]
+  cases x with
+  | none => simp [nativeAdd, decodeRaw]
+  | some z =>
+    cases y with
+    | none => simp [nativeAdd, decodeRaw]
+    | some w => exact A003 (max z.re w.re) z w
 
 -- Identity behind the stable opposition real-part formula:
 -- cos(2t)=1-2 sin(t)^2, with expm1(d)=exp(d)-1 in exact reals.
@@ -456,7 +461,10 @@ theorem A005 (d t : ℝ) :
     1 - Real.exp d * Real.cos (2*t) =
       -(Real.exp d - 1) + 2 * Real.exp d * Real.sin t ^ 2 := by
   rw [Real.cos_two_mul]
-  nlinarith [Real.sin_sq_add_cos_sq t]
+  have h := Real.sin_sq_add_cos_sq t
+  have hc : Real.cos t ^ 2 = 1 - Real.sin t ^ 2 := by linarith
+  rw [hc]
+  ring
 
 -- The factorization of dominant phase is a separate exact identity.
 theorem A006 (z w : ℂ) :
