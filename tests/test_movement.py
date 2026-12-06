@@ -1,5 +1,5 @@
 import unittest
-from qnns.movement import mechanics,relax_step,real
+from qnns.movement import mechanics,relax_step,real,mechanics_float,relax_step_float
 
 class MovementTests(unittest.TestCase):
     def test_pair(self):
@@ -23,3 +23,15 @@ class MovementTests(unittest.TestCase):
         p,e,step=relax_step(p,pairs)
         self.assertGreater(step,0)
         self.assertLess(real(e),old)
+
+    def test_no_display_in_compute(self):
+        from unittest.mock import patch
+        p=[(0,0,0),(.9,0,0)]
+        pairs=[(0,1,1,1)]
+        with patch("qnns.movement.display",side_effect=AssertionError("display in compute")), patch("qnns.potential.Q",side_effect=AssertionError("Q in compute")):
+            old,f=mechanics_float(p,pairs)
+            new,e,h=relax_step_float(p,pairs)
+            self.assertIsInstance(old,float)
+            self.assertLess(e,old)
+            self.assertGreater(h,0)
+            self.assertAlmostEqual(f[0][0]+f[1][0],0)
