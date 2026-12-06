@@ -1,6 +1,6 @@
 import math
 import unittest
-from qnns.potential import lennard_jones,radial_force,pair_energy
+from qnns.potential import lennard_jones,radial_force,pair_energy,native_lennard_jones,pair_values,pair_energy_float
 
 class PotentialTests(unittest.TestCase):
     def test_reference(self):
@@ -16,10 +16,18 @@ class PotentialTests(unittest.TestCase):
         self.assertGreater(radial_force(R-.01).to_complex().real,0)
         self.assertLess(radial_force(R+.01).to_complex().real,0)
     def test_extreme(self):
-        self.assertTrue(math.isfinite(lennard_jones(-1000).a))
-        self.assertGreater(lennard_jones(-1000).a,10000)
+        self.assertTrue(math.isfinite(native_lennard_jones(-1000).a))
+        self.assertGreater(native_lennard_jones(-1000).a,10000)
     def test_pair(self):
         self.assertAlmostEqual(pair_energy([(0,0,0),(1.4,0,0)],[(0,1,1,1)]).to_complex().real,
                                4*(1.4**-12-1.4**-6))
         with self.assertRaises(ValueError):
             pair_energy([(0,0,0),(0,0,0)],[(0,1,1,1)])
+
+    def test_float_backend(self):
+        from unittest.mock import patch
+        with patch("qnns.potential.Q",side_effect=AssertionError("display in compute")):
+            self.assertAlmostEqual(pair_values(2,1,1)[0],4*(2**-12-2**-6))
+            self.assertAlmostEqual(pair_energy_float([(0,0,0),(2,0,0)],[(0,1,1,1)]),4*(2**-12-2**-6))
+        with self.assertRaises((OverflowError,ValueError)):
+            lennard_jones(-1000)
