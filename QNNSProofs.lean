@@ -1,6 +1,7 @@
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Complex.Log
 import Mathlib.Tactic
+import Mathlib.Analysis.Normed.Lp.lpSpace
 
 set_option autoImplicit false
 
@@ -306,5 +307,100 @@ end QNNS.Space
 #print axioms QNNS.Space.V010
 #print axioms QNNS.Space.V011
 #print axioms QNNS.Space.V012
+
+
+namespace QNNS.Hilbert
+open QNNS.Exact QNNS.Space
+open scoped BigOperators
+
+def energy {n : ℕ} (v : Vec n) : ℝ :=
+  ∑ i, ‖read (v i)‖ ^ 2
+
+def normalized {n : ℕ} (v : Vec n) : Prop := energy v = 1
+
+def normalize {n : ℕ} (v : Vec n) : Vec n :=
+  QNNS.Space.smul (encode ((Real.sqrt (energy v) : ℂ)⁻¹)) v
+
+theorem H001 {n : ℕ} (v : Vec n) : 0 ≤ energy v := by
+  unfold energy
+  exact Finset.sum_nonneg (fun i _ => sq_nonneg _)
+
+theorem H002 {n : ℕ} (a : Scalar) (v : Vec n) :
+    energy (QNNS.Space.smul a v) = ‖read a‖ ^ 2 * energy v := by
+  unfold energy
+  simp only [QNNS.Space.smul, multiply, read_encode, norm_mul, mul_pow,
+    Finset.mul_sum]
+
+theorem H003 {n : ℕ} (v : Vec n) (h : 0 < energy v) :
+    normalized (normalize v) := by
+  unfold normalized normalize
+  rw [H002, read_encode, norm_inv, Complex.norm_real,
+    Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _), inv_pow,
+    Real.sq_sqrt (le_of_lt h)]
+  exact inv_mul_cancel₀ (ne_of_gt h)
+
+def orthogonal {n : ℕ} (u v : Vec n) : Prop := read (inner u v) = 0
+
+theorem H004 {n : ℕ} (u v : Vec n) (h : orthogonal u v) :
+    orthogonal v u := by
+  unfold orthogonal at *
+  rw [V011] at h ⊢
+  have hc := congrArg (starRingEnd ℂ) h
+  simp only [map_sum, map_mul, map_zero] at hc
+  simpa only [starRingEnd_apply, star_star, mul_comm] using hc
+
+def pairInner {m n : ℕ} (a b : Mat m n) : Scalar :=
+  encode (∑ i, ∑ j, (starRingEnd ℂ) (read (a i j)) * read (b i j))
+
+theorem H005 {m n : ℕ} (u x : Vec m) (v y : Vec n) :
+    read (pairInner (outer u v) (outer x y)) =
+      read (inner u x) * read (inner v y) := by
+  simp only [pairInner, outer, multiply, read_encode, map_mul, V011]
+  rw [Finset.sum_mul]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro j _
+  ring
+
+-- Countable states with summable p=2 norm, represented by native scalars.
+-- Transport the standard complete l2 metric through the coordinate equivalence.
+def Seq := {v : ℕ → Scalar // Memℓp (fun i => read (v i)) 2}
+
+def toL2 (v : Seq) : lp (fun _ : ℕ => ℂ) 2 :=
+  ⟨fun i => read (v.val i), v.property⟩
+
+def fromL2 (v : lp (fun _ : ℕ => ℂ) 2) : Seq :=
+  ⟨fun i => encode (v i), by
+    simpa only [read_encode] using v.property⟩
+
+theorem H006 (v : Seq) : fromL2 (toL2 v) = v := by
+  apply Subtype.ext
+  funext i
+  exact encode_read (v.val i)
+
+theorem H007 (v : lp (fun _ : ℕ => ℂ) 2) : toL2 (fromL2 v) = v := by
+  apply Subtype.ext
+  funext i
+  exact read_encode (v i)
+
+def seqEquiv : Seq ≃ lp (fun _ : ℕ => ℂ) 2 :=
+  ⟨toL2, fromL2, H006, H007⟩
+
+-- Completeness of the target metric is supplied by Mathlib.
+-- This is a prerequisite for pulling back the metric to Seq.
+theorem H008 : CompleteSpace (lp (fun _ : ℕ => ℂ) 2) := by
+  infer_instance
+
+end QNNS.Hilbert
+#print axioms QNNS.Hilbert.H001
+#print axioms QNNS.Hilbert.H002
+#print axioms QNNS.Hilbert.H003
+#print axioms QNNS.Hilbert.H004
+#print axioms QNNS.Hilbert.H005
+#print axioms QNNS.Hilbert.H006
+#print axioms QNNS.Hilbert.H007
+#print axioms QNNS.Hilbert.H008
 
 end
