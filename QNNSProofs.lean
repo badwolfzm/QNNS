@@ -403,4 +403,75 @@ end QNNS.Hilbert
 #print axioms QNNS.Hilbert.H007
 #print axioms QNNS.Hilbert.H008
 
+
+namespace QNNS.Native
+open QNNS.Exact
+
+-- The scaled residual is computed from raw logarithmic coordinates.
+def shifted (m : ℝ) (z : ℂ) : ℂ := Complex.exp (z - (m : ℂ))
+def residual (m : ℝ) (z w : ℂ) : ℂ := shifted m z + shifted m w
+
+-- Repack the residual: add the scale to its complex logarithm.
+-- Complex.log has real part log norm and imaginary part argument.
+def repack (m : ℝ) (r : ℂ) : Raw := by
+  classical
+  exact if r = 0 then none else some ((m : ℂ) + Complex.log r)
+
+theorem A001 (m : ℝ) (z : ℂ) :
+    Complex.exp (m : ℂ) * shifted m z = Complex.exp z := by
+  unfold shifted
+  rw [← Complex.exp_add]
+  congr 1
+  ring
+
+theorem A002 (m : ℝ) (r : ℂ) :
+    decodeRaw (repack m r) = Complex.exp (m : ℂ) * r := by
+  classical
+  by_cases h : r = 0
+  · simp [repack, h, decodeRaw]
+  · simp [repack, h, decodeRaw, Complex.exp_add, Complex.exp_log h]
+
+-- Both zero and nonzero outputs, for any scale (in particular max a b).
+theorem A003 (m : ℝ) (z w : ℂ) :
+    decodeRaw (repack m (residual m z w)) =
+      Complex.exp z + Complex.exp w := by
+  rw [A002]
+  unfold residual
+  rw [mul_add, A001, A001]
+
+-- Raw algorithm, not the transported definition of addition.
+def nativeAdd (x y : Raw) : Raw :=
+  match x, y with
+  | none, y => y
+  | x, none => x
+  | some z, some w => repack (max z.re w.re) (residual (max z.re w.re) z w)
+
+theorem A004 (x y : Raw) :
+    decodeRaw (nativeAdd x y) = decodeRaw x + decodeRaw y := by
+  cases x <;> cases y <;> simp [nativeAdd, decodeRaw, A003]
+
+-- Identity behind the stable opposition real-part formula:
+-- cos(2t)=1-2 sin(t)^2, with expm1(d)=exp(d)-1 in exact reals.
+theorem A005 (d t : ℝ) :
+    1 - Real.exp d * Real.cos (2*t) =
+      -(Real.exp d - 1) + 2 * Real.exp d * Real.sin t ^ 2 := by
+  rw [Real.cos_two_mul]
+  nlinarith [Real.sin_sq_add_cos_sq t]
+
+-- The factorization of dominant phase is a separate exact identity.
+theorem A006 (z w : ℂ) :
+    Complex.exp z * (1 + Complex.exp (w-z)) =
+      Complex.exp z + Complex.exp w := by
+  rw [mul_add, mul_one, ← Complex.exp_add]
+  congr 1
+  ring
+
+end QNNS.Native
+#print axioms QNNS.Native.A001
+#print axioms QNNS.Native.A002
+#print axioms QNNS.Native.A003
+#print axioms QNNS.Native.A004
+#print axioms QNNS.Native.A005
+#print axioms QNNS.Native.A006
+
 end
