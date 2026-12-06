@@ -205,4 +205,106 @@ end QNNS.Exact
 #print axioms QNNS.Exact.Q015
 #print axioms QNNS.Exact.Q016
 
+
+namespace QNNS.Space
+open QNNS.Exact
+open scoped BigOperators
+
+def Vec (n : ℕ) := Fin n → Scalar
+def Mat (m n : ℕ) := Fin m → Fin n → Scalar
+def vadd {n : ℕ} (u v : Vec n) : Vec n := fun i => add (u i) (v i)
+def smul {n : ℕ} (a : Scalar) (v : Vec n) : Vec n := fun i => multiply a (v i)
+def vzero (n : ℕ) : Vec n := fun _ => zero
+def vneg {n : ℕ} (v : Vec n) : Vec n := fun i => neg (v i)
+def outer {m n : ℕ} (u : Vec m) (v : Vec n) : Mat m n :=
+  fun i j => multiply (u i) (v j)
+
+theorem V001 {n : ℕ} (u v w : Vec n) :
+    vadd (vadd u v) w = vadd u (vadd v w) := by
+  funext i
+  exact (Q014 (u i) (v i) (w i)).1
+
+theorem V002 {n : ℕ} (u v : Vec n) : vadd u v = vadd v u := by
+  funext i
+  exact (Q014 (u i) (v i) zero).2.2.1
+
+theorem V003 {n : ℕ} (u : Vec n) :
+    vadd u (vzero n) = u ∧ vadd u (vneg u) = vzero n := by
+  constructor
+  · funext i
+    exact (Q008 (u i)).1
+  · funext i
+    exact Q010 (u i)
+
+theorem V004 {n : ℕ} (a b : Scalar) (v : Vec n) :
+    smul (multiply a b) v = smul a (smul b v) := by
+  funext i
+  exact (Q014 a b (v i)).2.1
+
+theorem V005 {n : ℕ} (a : Scalar) (u v : Vec n) :
+    smul a (vadd u v) = vadd (smul a u) (smul a v) := by
+  funext i
+  exact Q012 a (u i) (v i)
+
+theorem V006 {n : ℕ} (a b : Scalar) (v : Vec n) :
+    smul (add a b) v = vadd (smul a v) (smul b v) := by
+  funext i
+  apply equivalence.injective
+  change read (multiply (add a b) (v i)) =
+    read (add (multiply a (v i)) (multiply b (v i)))
+  simp [multiply, add, add_mul]
+
+theorem V007 {n : ℕ} (v : Vec n) : smul one v = v := by
+  funext i
+  exact ((Q014 one (v i) zero).2.2.2).trans (Q015 (v i))
+
+theorem V008 {m n : ℕ} (u : Vec m) (v w : Vec n) :
+    outer u (vadd v w) = fun i j => add (outer u v i j) (outer u w i j) := by
+  funext i j
+  exact Q012 (u i) (v j) (w j)
+
+def encodeVec {n : ℕ} (v : Fin n → ℂ) : Vec n := fun i => encode (v i)
+def readVec {n : ℕ} (v : Vec n) : Fin n → ℂ := fun i => read (v i)
+
+theorem V009 {n : ℕ} (v : Vec n) : encodeVec (readVec v) = v := by
+  funext i
+  exact encode_read (v i)
+
+theorem V010 {n : ℕ} (v : Fin n → ℂ) : readVec (encodeVec v) = v := by
+  funext i
+  exact read_encode (v i)
+
+def inner {n : ℕ} (u v : Vec n) : Scalar :=
+  encode (∑ i, (starRingEnd ℂ) (read (u i)) * read (v i))
+
+theorem V011 {n : ℕ} (u v : Vec n) :
+    read (inner u v) = ∑ i, (starRingEnd ℂ) (read (u i)) * read (v i) := by
+  exact read_encode _
+
+def act {m n : ℕ} (a : Mat m n) (v : Vec n) : Vec m :=
+  fun i => encode (∑ j, read (a i j) * read (v j))
+
+theorem V012 {m n : ℕ} (a : Mat m n) (u v : Vec n) :
+    act a (vadd u v) = vadd (act a u) (act a v) := by
+  funext i
+  apply equivalence.injective
+  change read (encode (∑ j, read (a i j) * read (add (u j) (v j)))) =
+    read (add (encode (∑ j, read (a i j) * read (u j)))
+      (encode (∑ j, read (a i j) * read (v j))))
+  simp [add, mul_add, Finset.sum_add_distrib]
+
+end QNNS.Space
+#print axioms QNNS.Space.V001
+#print axioms QNNS.Space.V002
+#print axioms QNNS.Space.V003
+#print axioms QNNS.Space.V004
+#print axioms QNNS.Space.V005
+#print axioms QNNS.Space.V006
+#print axioms QNNS.Space.V007
+#print axioms QNNS.Space.V008
+#print axioms QNNS.Space.V009
+#print axioms QNNS.Space.V010
+#print axioms QNNS.Space.V011
+#print axioms QNNS.Space.V012
+
 end
