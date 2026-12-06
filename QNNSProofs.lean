@@ -156,7 +156,8 @@ theorem Q011 (z w : ℂ) :
       Quotient.mk rel (some (z+w)) := by
   apply (show Function.Injective read from fun x y h => by
     rw [← encode_read x, ← encode_read y, h])
-  simp [multiply, read, decodeRaw, Complex.exp_add]
+  change read (encode (Complex.exp z * Complex.exp w)) = Complex.exp (z+w)
+  rw [read_encode, Complex.exp_add]
 
 theorem Q012 (x y z : Scalar) :
     multiply x (add y z) = add (multiply x y) (multiply x z) := by
