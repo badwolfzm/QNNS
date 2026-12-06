@@ -1,0 +1,7 @@
+# Preliminary local evolution benchmark
+Python 3.13.5, NumPy 2.3.5, OPENBLAS_NUM_THREADS=1. Local reproduction using a manually transcribed copy of the current Q add/multiply/conversion implementation and equivalent benchmark logic, not a direct checkout. Seed 2026+n, 100 steps, dt=.05, identical precomputed dense unitary, median of three timings. Reference: NumPy eigendecomposition evaluated at final time (not arbitrary precision).
+| n | QNNS seconds | NumPy seconds | QNNS L2 error | NumPy L2 error | QNNS traced peak B | NumPy traced peak B |
+|---|---:|---:|---:|---:|---:|---:|
+| 2 | .000878801 | .000139950 | 1.39679e-14 | 1.07315e-14 | 864 | 712 |
+| 50 | .548534759 | .000216712 | 1.37993e-13 | 1.37101e-13 | 15120 | 2248 |
+Norm drift QNNS/NumPy: n=2 1.33227e-14/1.04361e-14; n=50 3.88578e-14/3.99680e-14. Conversion costs .000070066 and .003746273 s, excluded from evolution timings. Tracemalloc excludes prebuilt matrices and may omit native allocations; not total memory. Ratios 6.28x and 2531x slower. Native performance gate fails provisionally on dense evolution. Python object overhead versus optimized BLAS is confounded with representation; no intrinsic lower bound inferred. Retain QNNS representation, test equal-implementation baselines and diagonal phase evolution before deciding backend policy. Run repository benchmark independently to reproduce.
