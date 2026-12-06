@@ -4,6 +4,10 @@ import Mathlib.Tactic
 
 set_option autoImplicit false
 
+noncomputable section
+
+open Classical
+
 namespace QNNS
 
 -- Unwrapped nonzero log-polar coordinates; phase quotient is a later obligation.
@@ -105,9 +109,10 @@ def Scalar := Quotient rel
 def read : Scalar → ℂ :=
   Quotient.lift decodeRaw (fun _ _ h => h)
 
-def encode (z : ℂ) : Scalar :=
-  if z = 0 then Quotient.mk rel none
-  else Quotient.mk rel (some (Complex.log z))
+def encode (z : ℂ) : Scalar := by
+  classical
+  exact if z = 0 then Quotient.mk rel none
+    else Quotient.mk rel (some (Complex.log z))
 
 @[simp] theorem read_encode (z : ℂ) : read (encode z) = z := by
   by_cases h : z = 0
@@ -198,3 +203,5 @@ end QNNS.Exact
 #print axioms QNNS.Exact.Q014
 #print axioms QNNS.Exact.Q015
 #print axioms QNNS.Exact.Q016
+
+end
