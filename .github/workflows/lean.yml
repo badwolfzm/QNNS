@@ -39,13 +39,14 @@ jobs:
           import re
           s=open('audit.log').read()
           allowed={'propext','Classical.choice','Quot.sound'}
-          for i in range(1,17):
-              name=f'QNNS.Q{i:03d}' if i<=7 else f'QNNS.Exact.Q{i:03d}'
+          names = [f'QNNS.Q{i:03d}' if i<=7 else f'QNNS.Exact.Q{i:03d}' for i in range(1,17)]
+          names += [f'QNNS.Space.V{i:03d}' for i in range(1,13)]
+          for name in names:
               m=re.search(r"'" + re.escape(name) + r"' depends on axioms: \[([^\]]*)\]",s)
               if m:
                   deps={x.strip() for x in m.group(1).split(',') if x.strip()}
                   assert deps <= allowed, (name,deps-allowed)
               else:
                   assert f"'{name}' does not depend on any axioms" in s, name
-          print('All sixteen theorem dependency audits passed')
+          print('All twenty-eight theorem dependency audits passed')
           PY
