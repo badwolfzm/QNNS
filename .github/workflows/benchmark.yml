@@ -1,0 +1,30 @@
+name: Reproducible benchmarks
+on: [push, workflow_dispatch]
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - name: Checkout exact commit
+        run: |
+          git init --object-format=sha256 .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.2.6
+      - name: Dense evolution
+        run: python -m benchmarks.evolution | tee evolution.json
+      - name: Hand complexity
+        run: python -m benchmarks.hand_complexity | tee hand_complexity.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-results
+          path: |
+            evolution.json
+            hand_complexity.json
