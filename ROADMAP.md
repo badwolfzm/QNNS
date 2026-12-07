@@ -10,14 +10,15 @@ This decision does not discard the base-e notation, quantum-space research, or f
 
 ## Freeze and acceptance criteria
 
-Freeze new physics features and milestones 0.3–1.0 until the architecture is enforced and evaluated. Existing handfold, peptide, potential and movement modules are retained as experimental examples, not a validated protein-folding stack. Potential and movement migration passed Python and Lean CI. Peptide scoring migration is submitted. The native interference module remains an experimental reference; it is not the default quantum numerical backend. The next work is limited to:
+Freeze new physics features and milestones 0.3–1.0 until the architecture is enforced and evaluated. Existing handfold, peptide, potential and movement modules are retained as experimental examples, not a validated protein-folding stack. Potential and movement migration passed Python and Lean CI. Peptide scoring migration and reference tests passed CI. The native interference module remains an experimental reference; it is not the default quantum numerical backend. The next work is limited to:
 1. Define clear notation/backend interfaces and migrate existing numerical examples to ordinary real/complex computation while retaining native QNNS display and reference comparisons.
 2. Run benchmarks from checked-in code with equivalent optimization, conventional scalar and vectorized baselines, conversion costs, and reproducible results.
 3. Check regression tests and Lean CI, document actual theorem scope and limitations.
 4. Human evaluation is explicitly deferred by the project owner. Use expression-tree operation counts, exact symbolic cancellation, expression complexity and numerical agreement as mathematical proxies only; do not claim learning benefit.
 5. Review automated benchmark results, numerical limitations and remaining backend interfaces before lifting the freeze.
 
-Do not add physics or claim biological predictive accuracy before an explicit review of these criteria. The central objective is hand-calculable, physically grounded molecular reasoning, not faster dense numerical simulation.
+## Limited gate review
+Commit 0ef9a58c61456884db08da6622a5e36510648bbef3cffcafaa1c1ce38b48184a passed Python (47774528678), Lean (47774528774) and benchmark (47774528637) CI. Dense native compute remains rejected. EVAL_001 documents expression-specific complexity, not human benefit. Existing effective-model reference tests pass; no biological validation exists. Resume only geometric kinematics and constrained rotation of existing models as a bounded educational experiment. No new physical potentials, protein prediction claims, or general expansion until a separate review. Human testing remains deferred. The central objective is hand-calculable, physically grounded molecular reasoning, not faster dense numerical simulation.
 
 ## Retained research milestones (deferred)
 
