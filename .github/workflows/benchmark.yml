@@ -22,9 +22,12 @@ jobs:
         run: python -m benchmarks.evolution | tee evolution.json
       - name: Hand complexity
         run: python -m benchmarks.hand_complexity | tee hand_complexity.json
+      - name: Scaling complexity
+        run: python -m benchmarks.scaling_complexity | tee scaling_complexity.json
       - uses: actions/upload-artifact@v4
         with:
           name: benchmark-results
           path: |
             evolution.json
             hand_complexity.json
+            scaling_complexity.json
