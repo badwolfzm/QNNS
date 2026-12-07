@@ -1,4 +1,8 @@
-"""Coherent harmonic sums with explicit signed cancellation and deferred evolution."""
+"""Experimental native-Q harmonic reference, not the default compute backend.
+Grouping by identical mode/frequency and signed multiplicities is symbolic
+and representation-independent; numerical reduction and evolution here use Q.
+This module is retained for reference comparisons, not as a claim of speed.
+"""
 from dataclasses import dataclass
 from collections import defaultdict, Counter
 import math
