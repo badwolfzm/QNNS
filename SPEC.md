@@ -16,3 +16,18 @@ A composed structure has a Hamiltonian, energy spectrum and allowed transition s
 
 ## Validation
 Verify scalar algebra against conventional complex arithmetic; separately benchmark precision, runtime, memory and learnability. Formal proofs of arithmetic do not establish physical model accuracy. Compare later geometry and spectra against experimental data; evaluate folding on held-out structures.
+
+## Symbol-first hand reasoning (exact signed-real subset)
+
+The primary hand notation is symbolic, not decimal log-polar arithmetic. A log magnitude is a finite rational linear combination of prime logs, named log variables and deferred S/D atoms. Positive rational magnitudes have unique integer prime-log coordinates by unique factorization. Rational coefficients represent positive rational powers; arbitrary real magnitudes need additional symbols. Never identify geometric directions with scalar phase. Zero is separate; signs use phase 0 or pi. General complex symbolic interference is not implemented by this subset.
+
+For d=b-a, same-sign addition has magnitude a+S(d), where S(d)=ln(1+exp(d)). Opposite-sign addition with d<0 has magnitude a+D(d), where D(d)=ln(1-exp(d)); the larger magnitude determines sign. For d>0 swap operands, and for d=0 return ZERO. Unknown ordering remains conditional. Deferred D requires its domain condition d<0. Exact rational arguments simplify by rational addition/subtraction and prime factorization. No numerical approximation is used to choose a symbolic branch. Unevaluated expressions are not a complete canonical form for all real functions.
+
+Multiplication/division add/subtract log expressions; integer powers scale them and track sign parity. Numerical evaluation is explicit and optional, with ordinary float64/complex128 as default intensive compute backends. Prime factorization can be expensive; exact expression compactness is not a universal efficiency guarantee.
+
+### Spring example
+For positive h,k and initial x0, explicit relaxation x[n+1]=(1-h*k)x[n] has t=ln(h*k). If t<0, log magnitude at step n is X+n D(t), with initial sign unchanged. If t=0, all steps n>=1 are ZERO. If t>0, log magnitude is X+n(t+D(-t)), with initial sign times (-1)^n. For nonzero initial state, t<0 gives smooth decay, 0<t<ln(2) oscillating decay, t=ln(2) constant oscillation, t>ln(2) divergence. Zero initial state stays zero. This is numerical relaxation, not a physical oscillator trajectory.
+
+For k=4 and h=1/10, t=ln(2)-ln(5), D(t)=ln(3)-ln(5). Therefore x[n] has log magnitude X+n(ln(3)-ln(5)), with initial sign retained. This is exact even for large n; evaluation is unnecessary.
+
+The symbol-first module is experimental and regression-tested separately from existing Lean exact scalar proofs. Its rewrite implementation is not yet formally verified. New physics remains deferred while symbolic semantics are evaluated. No human learning benefit is established.
