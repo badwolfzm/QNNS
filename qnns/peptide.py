@@ -1,6 +1,7 @@
 """Peptide hand-calculation primitives; not a folding predictor."""
 import math
 from .scalar import Q
+from .potential import display
 
 # Representative torsions (degrees), not universal allowed regions.
 TORSIONS = {"A": (-60, -45), "B": (-120, 130), "P": (-75, 145),
@@ -18,15 +19,17 @@ def torsions(sequence, states):
         raise ValueError("invalid sequence or length")
     return [TORSIONS[s] for s in states]
 
-def dssp_energy(r_on, r_ch, r_oh, r_cn):
+def dssp_energy_float(r_on, r_ch, r_oh, r_cn):
     """DSSP electrostatic proxy in kcal/mol, distances in angstrom.
     Not a free energy; input distances must come from consistent geometry.
     """
     r=(r_on,r_ch,r_oh,r_cn)
     if any(not math.isfinite(x) or x<=0 for x in r):
         raise ValueError("positive finite distances required")
-    q=[Q(-math.log(x),0 if i<2 else math.pi) for i,x in enumerate(r)]
-    return Q(math.log(27.888),0)*((q[0]+q[1])+(q[2]+q[3]))
+    return 27.888*math.fsum((1/r_on,1/r_ch,-1/r_oh,-1/r_cn))
+
+def dssp_energy(r_on,r_ch,r_oh,r_cn):
+    return display(dssp_energy_float(r_on,r_ch,r_oh,r_cn))
 
 def helix_candidates(sequence):
     """Possible alpha helix backbone donor/acceptor pairs, not predictions."""
