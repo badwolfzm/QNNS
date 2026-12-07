@@ -54,6 +54,15 @@ def run(n, steps=100):
         for _ in range(steps):
             y=qstep(uq,y)
         return y
+    t=time.perf_counter()
+    uc=u.tolist()
+    xc=x.tolist()
+    scalar_setup=time.perf_counter()-t
+    def scalar():
+        y=xc
+        for _ in range(steps):
+            y=[sum((a*b for a,b in zip(row,y)),0j) for row in uc]
+        return y
     def conventional():
         y=x
         for _ in range(steps):
@@ -61,13 +70,17 @@ def run(n, steps=100):
         return y
     q, qt, qm=measure(native)
     z, nt, nm=measure(conventional)
+    w, wt, wm=measure(scalar)
+    t=time.perf_counter()
     q=np.array([s.to_complex() for s in q])
+    decode=time.perf_counter()-t
     def metrics(y,t,m):
         return dict(error_l2=float(np.linalg.norm(y-ref)),
                     norm_drift=float(abs(np.linalg.norm(y)-1)),
                     seconds=t, traced_peak_bytes=m)
     return dict(n=n,steps=steps,qnns=metrics(q,qt,qm),
-                numpy=metrics(z,nt,nm),ratio=qt/nt,
+                numpy=metrics(z,nt,nm),python_complex=metrics(np.array(w),wt,wm),ratio=qt/nt,
+                ratio_python_complex=qt/wt,scalar_setup_seconds=scalar_setup,qnns_decode_seconds=decode,
                 qnns_conversion_seconds=conversion,
                 numpy_matrix_bytes=u.nbytes+x.nbytes)
 
