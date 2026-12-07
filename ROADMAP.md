@@ -10,18 +10,19 @@ This decision does not discard the base-e notation, quantum-space research, or f
 
 ## Freeze and acceptance criteria
 
-Freeze new physics features and milestones 0.3–1.0 until the architecture is enforced and evaluated. Existing handfold, peptide, potential and movement modules are retained as experimental examples, not a validated protein-folding stack. Their existing native arithmetic paths are not yet migrated. The next work is limited to:
+Freeze new physics features and milestones 0.3–1.0 until the architecture is enforced and evaluated. Existing handfold, peptide, potential and movement modules are retained as experimental examples, not a validated protein-folding stack. Potential and movement migration passed Python and Lean CI. Peptide scoring migration is submitted. The native interference module remains an experimental reference; it is not the default quantum numerical backend. The next work is limited to:
 1. Define clear notation/backend interfaces and migrate existing numerical examples to ordinary real/complex computation while retaining native QNNS display and reference comparisons.
 2. Run benchmarks from checked-in code with equivalent optimization, conventional scalar and vectorized baselines, conversion costs, and reproducible results.
 3. Check regression tests and Lean CI, document actual theorem scope and limitations.
-4. Define a human-learning evaluation with matched conventional notation, identical physics, held-out problems, time, errors and comprehension.
+4. Human evaluation is explicitly deferred by the project owner. Use expression-tree operation counts, exact symbolic cancellation, expression complexity and numerical agreement as mathematical proxies only; do not claim learning benefit.
+5. Review automated benchmark results, numerical limitations and remaining backend interfaces before lifting the freeze.
 
 Do not add physics or claim biological predictive accuracy before an explicit review of these criteria. The central objective is hand-calculable, physically grounded molecular reasoning, not faster dense numerical simulation.
 
 ## Retained research milestones (deferred)
 
 0.1 scalar kernel and semantic consistency (baseline CI passed).
-0.2 native arithmetic gate: exact addition proofs, floating-point regression, dense evolution comparison; architecture decision recorded above, migration and reproducibility work outstanding.
+0.2 native arithmetic gate: exact addition proofs, floating-point regression, dense evolution comparison; architecture decision recorded above, partial migration verified; symbolic scaling and automated benchmark workflow submitted; full evaluation outstanding.
 0.3 dimension checking, natural units, SI translation and unit optimization.
 0.4 distance/angle/dihedral geometry and coordinate validation.
 0.5 vector/matrix operators and quantum states.
